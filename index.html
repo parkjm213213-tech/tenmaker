@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Make 10 Arcade - 10 만들기 마법 수수께끼</title>
+  <meta name="description" content="10을 만드는 미니게임 3종과 보스 레이드, Firebase 실시간 랭킹 게임!">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
+</head>
+<body>
+
+  <div id="app">
+    <!-- Header / Player Status -->
+    <header>
+      <div class="logo-area">
+        <div class="logo-icon">10</div>
+        <div class="logo-text">
+          <h1>MAKE 10 ARCADE</h1>
+          <p>10을 완성하는 마법 훈련소</p>
+        </div>
+      </div>
+      <div class="user-profile">
+        <div class="auth-bar" id="auth-status">
+          <!-- Populated dynamically: Google/Anon login buttons -->
+        </div>
+        <div class="name-tag" id="player-name" title="클릭하여 닉네임 변경">용사님</div>
+        <div class="stat-badge gold">
+          <span>🪙</span> <span id="player-gold">0</span>
+        </div>
+        <div class="stat-badge clears">
+          <span>⭐</span> <span id="player-clears">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="screen active" id="screen-dashboard">
+      <div class="dashboard-grid">
+        <!-- Minigames Selection -->
+        <div class="minigame-cards">
+          <!-- Game 1 -->
+          <div class="game-card" id="card-game1">
+            <div class="card-icon">🃏</div>
+            <div class="card-title">카드 짝 맞추기</div>
+            <div class="card-desc">합이 10이 되는 짝 카드를 찾아 뒤집어보세요!</div>
+            <div class="card-tag">25초 미니게임</div>
+          </div>
+          <!-- Game 2 -->
+          <div class="game-card" id="card-game2">
+            <div class="card-icon">🫧</div>
+            <div class="card-title">10 버블 Pop</div>
+            <div class="card-desc">떠다니는 버블 2개를 선택해 합 10을 만드세요!</div>
+            <div class="card-tag">25초 미니게임</div>
+          </div>
+          <!-- Game 3 -->
+          <div class="game-card" id="card-game3">
+            <div class="card-icon">🎯</div>
+            <div class="card-title">스피드 빈칸 슈터</div>
+            <div class="card-desc">빈칸에 들어갈 10의 보수를 빠르게 사격하세요!</div>
+            <div class="card-tag">25초 미니게임</div>
+          </div>
+        </div>
+
+        <!-- Side Panel: Boss & Hall of Fame -->
+        <div class="side-panel">
+          <div class="boss-banner">
+            <div class="boss-avatar">👹</div>
+            <div class="boss-title">숫자 보스 대결</div>
+            <div class="boss-subtitle">10을 만드는 문제 10개 연속 출제!</div>
+            <button class="btn-boss" id="btn-start-boss">⚔️ 보스전 도전 (100 Gold)</button>
+          </div>
+
+          <button class="btn-hof" id="btn-open-hof">
+            🏆 명예의 전당 (Top 10)
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 1: Card Match -->
+    <section class="screen" id="screen-game1">
+      <div class="game-top-bar">
+        <button class="btn-back">← 메인으로</button>
+        <div class="timer-box">⏱️ <span id="timer-game1">25초</span></div>
+      </div>
+      <div class="game-area">
+        <div class="card-grid" id="card-grid"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: Bubble Pop -->
+    <section class="screen" id="screen-game2">
+      <div class="game-top-bar">
+        <button class="btn-back">← 메인으로</button>
+        <div class="timer-box">⏱️ <span id="timer-game2">25초</span></div>
+      </div>
+      <div class="game-area">
+        <div class="bubble-container" id="bubble-container"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Speed Shooter -->
+    <section class="screen" id="screen-game3">
+      <div class="game-top-bar">
+        <button class="btn-back">← 메인으로</button>
+        <div class="timer-box">⏱️ <span id="timer-game3">25초</span></div>
+      </div>
+      <div class="game-area">
+        <div class="shooter-quiz-box">
+          <div class="equation-display" id="shooter-equation">7 + ? = 10</div>
+          <div class="shooter-options" id="shooter-options"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: Boss Arena -->
+    <section class="screen" id="screen-boss">
+      <div class="game-top-bar">
+        <button class="btn-back">← 항복하기</button>
+        <div class="timer-box">⏱️ <span id="timer-boss">30초</span></div>
+      </div>
+      <div class="game-area boss-arena">
+        <div class="boss-status-card">
+          <div class="boss-monster" id="boss-monster">👹</div>
+          <div class="hp-bar-container">
+            <div class="hp-bar-fill" id="boss-hp-fill"></div>
+            <div class="hp-text" id="boss-hp-text">HP: 10 / 10</div>
+          </div>
+        </div>
+        <div class="shooter-quiz-box boss-quiz-box">
+          <div class="equation-display" id="boss-equation">4 + ? = 10</div>
+          <div class="shooter-options" id="boss-options"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: Hall of Fame -->
+  <div class="modal-overlay" id="hof-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🏆 명예의 전당</div>
+        <button class="btn-back" id="btn-close-hof">닫기</button>
+      </div>
+      <div class="tab-buttons">
+        <button class="tab-btn active" id="tab-gold">🪙 골드 TOP 10</button>
+        <button class="tab-btn" id="tab-clears">⭐ 클리어 TOP 10</button>
+        <button class="tab-btn" id="tab-boss-time">⚡ 보스 최단기록 TOP 10</button>
+      </div>
+      <div class="ranking-list" id="hof-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Result -->
+  <div class="modal-overlay" id="result-modal">
+    <div class="modal-card result-box">
+      <div class="result-icon" id="result-icon">🎉</div>
+      <div class="result-title" id="result-title">게임 종료!</div>
+      <div class="result-reward" id="result-reward">+50 Gold 획득!</div>
+      <button class="btn-boss" id="btn-close-result" style="margin: 0 auto; max-width: 200px;">확인</button>
+    </div>
+  </div>
+
+  <!-- Entry Script -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
